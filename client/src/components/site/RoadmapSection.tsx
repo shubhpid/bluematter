@@ -1,9 +1,9 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Check } from "lucide-react";
 import { useRef } from "react";
-import assemblyTesting from "../assets/assembly-testing.webp";
-import prototypeRefinement from "../assets/prototype-refinement.webp";
-import researchDesign from "../assets/research-design.webp";
+import assemblyTesting from "../assets/assembly-testing-16x10.webp";
+import prototypeRefinement from "../assets/prototype-refinement-16x10.webp";
+import researchDesign from "../assets/research-design-16x10.webp";
 import { Reveal, SplitWords } from "./motion";
 
 type Status = "complete" | "current" | "upcoming";
@@ -185,6 +185,8 @@ export default function RoadmapSection() {
                     <img
                       src={p.image}
                       alt={p.alt}
+                      width={960}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       className="aspect-[16/10] w-full object-cover transition-transform duration-700 hover:scale-105"

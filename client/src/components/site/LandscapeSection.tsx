@@ -122,7 +122,6 @@ const xPct = (barrier: number) => 4 + barrier * 92;
 function Chart({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
-  const reduce = useReducedMotion();
 
   return (
     <div ref={ref} className="relative h-[24rem] rounded-lg border border-ink-line bg-ink-raised/60 md:h-[30rem]">
@@ -180,13 +179,13 @@ function Chart({ active, onSelect }: { active: string; onSelect: (id: string) =>
                 animate={inView ? { opacity: 1, scale: 1 } : undefined}
                 transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.6 + i * 0.1 }}
               >
-                <motion.button
+                {/* CSS keyframes (compositor-only) instead of a JS-driven infinite loop that ran even offscreen. */}
+                <button
                   type="button"
                   onClick={() => onSelect(d.id)}
                   aria-label={`${d.name}: ${d.channelsLabel} channels, ${d.kind}`}
                   aria-pressed={isActive}
-                  animate={reduce ? undefined : { y: [0, -5, 0] }}
-                  transition={{ duration: 3 + (i % 3), repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
+                  style={{ animation: `bob ${3 + (i % 3)}s ease-in-out ${i * 0.3}s infinite` }}
                   className="group relative flex"
                 >
                   <span className="relative flex size-4 items-center justify-center">
@@ -213,7 +212,7 @@ function Chart({ active, onSelect }: { active: string; onSelect: (id: string) =>
                   >
                     {d.name}
                   </span>
-                </motion.button>
+                </button>
               </motion.div>
             </div>
           );

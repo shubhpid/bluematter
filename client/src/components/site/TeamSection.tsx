@@ -16,8 +16,8 @@ import tyler from "../assets/tyler-headshot.webp";
 import nathan from "../assets/nathan-narrik-headshot.webp";
 import shubhadip from "../assets/shubhadip-saha-headshot.webp";
 import ronak from "../assets/ronak-bhatia-headshot.webp";
-import arjun from "../assets/arjun-arora-headshot.jpg";
-import kristopher from "../assets/kristopher-carrillo-headshot.png";
+import arjun from "../assets/arjun-arora-headshot.webp";
+import kristopher from "../assets/kristopher-carrillo-headshot.webp";
 import TeamBio from "./TeamBio";
 import { Reveal, SplitWords } from "./motion";
 
@@ -103,7 +103,8 @@ const team: TeamMember[] = [
     role: "Robotics Lead",
     dept: "Mechanical Engineering",
     photo: ronak,
-    focus: "Robotic arm design, harness mounting system, and wearer control integration",
+    focus:
+      "Robotic arm design, harness mounting system, and wearer control integration",
     bio: "Ronak Bhatia is a junior studying Mechanical Engineering at Barrett, The Honors College at ASU. He joined the Luminosity Lab as a Vanderploeg Luminosity Scholar. On Project BlueMatter, he is developing the team’s robotic arm, improving its design and creating a way to mount it to a harness so the wearer can control it.",
   },
 ];

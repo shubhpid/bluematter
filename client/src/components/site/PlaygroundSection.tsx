@@ -1,15 +1,56 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Reveal, SplitWords } from "./motion";
 import NeuralField from "./NeuralField";
 import ThoughtAscii from "./ThoughtAscii";
 
-const BrainCard = lazy(() => import("./BrainCard"));
+const loadBrainCard = () => import("./BrainCard");
+const BrainCard = lazy(loadBrainCard);
 
-/** Load immediately alongside the home page so setup finishes before scrolling here. */
-function PreloadedBrain() {
+/**
+ * The three.js brain is the heaviest thing on the page (~140 kB gzipped plus mesh and shader setup), so it
+ * stays out of the initial load: the chunk downloads once the page is idle, and the scene is only built as
+ * the reader starts scrolling towards it.
+ */
+function DeferredBrain() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    let idle = 0;
+    const prefetch = () => {
+      const ric = window.requestIdleCallback;
+      idle = ric
+        ? ric(() => void loadBrainCard(), { timeout: 4000 })
+        : window.setTimeout(() => void loadBrainCard(), 1500);
+    };
+    if (document.readyState === "complete") prefetch();
+    else window.addEventListener("load", prefetch, { once: true });
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setMounted(true);
+        io.disconnect();
+      },
+      // Half a screen of lead: the hero's sticky scroll gives the scene time to build before it shows.
+      { rootMargin: "50% 0px" }
+    );
+    io.observe(el);
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener("load", prefetch);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  }, []);
+
   const placeholder = (
     <div
-      className="flex h-full items-center justify-center rounded-lg border border-ink-line bg-ink/80 px-6 text-center font-mono text-sm text-slate-light"
+      className="flex h-full items-center justify-center rounded-lg border border-ink-line bg-ink/90 px-6 text-center font-mono text-sm text-slate-light"
       role="status"
     >
       Loading the brain…
@@ -17,10 +58,14 @@ function PreloadedBrain() {
   );
 
   return (
-    <div className="h-[26rem] w-full sm:h-[32rem] lg:h-[36rem]">
-      <Suspense fallback={placeholder}>
-        <BrainCard className="h-full w-full" />
-      </Suspense>
+    <div ref={ref} className="h-[26rem] w-full sm:h-[32rem] lg:h-[36rem]">
+      {mounted ? (
+        <Suspense fallback={placeholder}>
+          <BrainCard className="h-full w-full" />
+        </Suspense>
+      ) : (
+        placeholder
+      )}
     </div>
   );
 }
@@ -51,7 +96,7 @@ export default function PlaygroundSection() {
 
         <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
           <Reveal y={40}>
-            <PreloadedBrain />
+            <DeferredBrain />
           </Reveal>
           <Reveal y={40} delay={0.1}>
             <ThoughtAscii />

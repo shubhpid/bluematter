@@ -41,7 +41,7 @@ export default function BentoRail({
           : next
       );
     };
-    update();
+    // No eager update(): the ResizeObserver fires once on observe, without forcing a synchronous layout.
     el.addEventListener("scroll", update, { passive: true });
     const observer = new ResizeObserver(update);
     observer.observe(el);
@@ -114,6 +114,8 @@ export default function BentoRail({
                 <img
                   src={item.image}
                   alt={item.alt}
+                  width={840}
+                  height={459}
                   loading="lazy"
                   decoding="async"
                   draggable={false}

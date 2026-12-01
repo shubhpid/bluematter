@@ -129,7 +129,7 @@ export default function BrainCard({ className = "" }: { className?: string }) {
   return (
     <div
       ref={cardRef}
-      className={`relative overflow-hidden rounded-lg border border-ink-line bg-ink/80 backdrop-blur-sm ${className}`}
+      className={`relative overflow-hidden rounded-lg border border-ink-line bg-ink/90 ${className}`}
     >
       <div className="grid-lines-dark pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
       <Corner className="left-3 top-3 border-l border-t" />

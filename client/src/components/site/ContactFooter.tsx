@@ -87,7 +87,9 @@ export default function ContactFooter() {
         </div>
         <div className="container relative flex flex-col items-center gap-4 text-center [@media(min-height:760px)]:gap-6">
           <img
-            src="/brand/bluematter-mark.png"
+            src="/brand/bluematter-mark.webp"
+            loading="lazy"
+            decoding="async"
             alt=""
             width={280}
             height={277}
@@ -122,10 +124,12 @@ export default function ContactFooter() {
           <div className="grid min-w-0 flex-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.6fr)] lg:items-start">
             <div className="flex min-w-0 max-w-xs flex-col gap-3">
               <img
-                src="/brand/bluematter-wordmark.png"
+                src="/brand/bluematter-wordmark.webp"
+                loading="lazy"
+                decoding="async"
                 alt="BlueMatter"
-                width={901}
-                height={277}
+                width={360}
+                height={111}
                 className="h-auto w-36 max-w-full shrink-0 self-start object-contain sm:w-40"
               />
               <p className="hidden text-sm leading-relaxed text-slate-light [@media(min-height:760px)]:md:block">
@@ -179,7 +183,9 @@ export default function ContactFooter() {
             </div>
           </div>
           <img
-            src="/brand/bluematter-mark.png"
+            src="/brand/bluematter-mark.webp"
+            loading="lazy"
+            decoding="async"
             alt=""
             width={280}
             height={277}
@@ -187,7 +193,8 @@ export default function ContactFooter() {
           />
         </div>
         <div className="flex flex-col justify-between gap-2 border-t border-ink-line pt-4 text-xs text-slate sm:flex-row">
-          <p>
+          {/* Prerendered at build time, so the visitor's clock may disagree about the year. */}
+          <p suppressHydrationWarning>
             &copy; {new Date().getFullYear()} The BlueMatter Project &middot;
             ASU Luminosity Lab
           </p>

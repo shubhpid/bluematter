@@ -38,7 +38,14 @@ export default function SiteNav() {
       >
         <nav aria-label="Primary" className="container flex h-20 items-center justify-between gap-6">
           <a href="#top" className="flex shrink-0 items-center" aria-label="BlueMatter home">
-            <img src="/brand/bluematter-wordmark.png" alt="BlueMatter" className="h-8 w-auto md:h-9" />
+            <img
+              src="/brand/bluematter-wordmark.webp"
+              alt="BlueMatter"
+              width={360}
+              height={111}
+              fetchPriority="high"
+              className="h-8 w-auto md:h-9"
+            />
           </a>
 
           <ul className="hidden items-center gap-1 lg:flex">

@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { motion, useInView } from "framer-motion";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import EegTrace from "./EegTrace";
 import { Reveal, SplitWords } from "./motion";
 
@@ -13,23 +13,26 @@ const bands = [
 
 const channels = ["Fp1", "Fp2", "C3", "C4", "P3", "P4", "O1", "O2"];
 
-function useLiveBands() {
+/** Jitters the band levels, but only while the section is on screen (it used to re-render forever). */
+function useLiveBands(ref: RefObject<HTMLElement | null>) {
   const [values, setValues] = useState(() => bands.map((b) => b.base));
+  const inView = useInView(ref);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!inView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => {
       setValues(bands.map((b) => Math.max(0.08, Math.min(1, b.base + (Math.random() - 0.5) * 0.3))));
     }, 900);
     return () => clearInterval(id);
-  }, []);
+  }, [inView]);
   return values;
 }
 
 export default function SignalSection() {
-  const values = useLiveBands();
+  const sectionRef = useRef<HTMLElement>(null);
+  const values = useLiveBands(sectionRef);
 
   return (
-    <section aria-labelledby="signal-title" className="relative overflow-hidden pb-24 md:pb-32">
+    <section ref={sectionRef} aria-labelledby="signal-title" className="relative overflow-hidden pb-24 md:pb-32">
       <div className="container grid items-center gap-12 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
         <div className="flex flex-col gap-6">
           <h2 id="signal-title" className="type-h2 text-balance text-4xl text-paper md:text-5xl">
@@ -50,13 +53,13 @@ export default function SignalSection() {
                     <span className="text-sm font-semibold text-paper">{b.name}</span>
                     <span className="text-xs text-slate">{b.range}</span>
                   </dt>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-ink-line/60">
+                  <dd aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-ink-line/60">
                     <motion.div
                       className="h-full rounded-full bg-signal"
                       animate={{ width: `${values[i] * 100}%` }}
                       transition={{ duration: 0.9, ease: "easeInOut" }}
                     />
-                  </div>
+                  </dd>
                   <dd className="text-right text-sm font-semibold tabular-nums text-slate-light">
                     {Math.round(values[i] * 100)}
                   </dd>

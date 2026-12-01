@@ -71,6 +71,35 @@ function buildCerebellum(compact: boolean) {
   return geo;
 }
 
+/**
+ * AsciiEffect copies every WebGL frame into a 2D canvas and reads it back with getImageData. Its 2D context
+ * is created in the constructor, so opt that context into `willReadFrequently` (a CPU-backed canvas) while
+ * constructing; otherwise each frame pays for an extra synchronous GPU readback.
+ */
+function createAsciiEffect(renderer: THREE.WebGLRenderer, compact: boolean) {
+  const proto = HTMLCanvasElement.prototype;
+  const getContext = proto.getContext;
+  proto.getContext = function (
+    this: HTMLCanvasElement,
+    type: string,
+    options?: object
+  ) {
+    return getContext.call(
+      this,
+      type,
+      type === "2d" ? { ...options, willReadFrequently: true } : options
+    );
+  } as typeof getContext;
+  try {
+    return new AsciiEffect(renderer, RAMP, {
+      invert: true,
+      resolution: compact ? 0.13 : 0.17,
+    });
+  } finally {
+    proto.getContext = getContext;
+  }
+}
+
 /** Reads the characters currently rendered by the AsciiEffect along with their on-screen positions. */
 function captureChars(
   el: HTMLElement,
@@ -171,10 +200,7 @@ export default function AsciiBrain({
         antialias: false,
         powerPreference: "low-power",
       });
-      effect = new AsciiEffect(renderer, RAMP, {
-        invert: true,
-        resolution: compact ? 0.13 : 0.17,
-      });
+      effect = createAsciiEffect(renderer, compact);
       effect.setSize(width(), height());
     } catch {
       renderer?.dispose();

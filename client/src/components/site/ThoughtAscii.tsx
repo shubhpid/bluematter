@@ -12,7 +12,8 @@ function rasterize(word: string): string[] {
   const canvas = document.createElement("canvas");
   canvas.width = COLS * SUB_X;
   canvas.height = ROWS * SUB_Y;
-  const ctx = canvas.getContext("2d");
+  // CPU-backed canvas: getImageData on a GPU canvas is a synchronous readback that took ~300 ms on load.
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) return [];
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -64,6 +65,19 @@ export default function ThoughtAscii() {
 
   useEffect(() => () => window.clearTimeout(resetRef.current), []);
 
+  // The canvas only rasterises with Manrope once the webfont has arrived; redraw when it does.
+  const [fontReady, setFontReady] = useState(false);
+  useEffect(() => {
+    let current = true;
+    document.fonts
+      ?.load("800 16px Manrope")
+      .then(() => current && setFontReady(true))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, []);
+
   useEffect(() => {
     const pre = preRef.current;
     if (!pre) return;
@@ -99,10 +113,10 @@ export default function ThoughtAscii() {
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [word]);
+  }, [word, fontReady]);
 
   return (
-    <div className="flex h-full flex-col gap-6 rounded-lg border border-ink-line bg-ink-raised/80 p-6 backdrop-blur-sm md:p-8">
+    <div className="flex h-full flex-col gap-6 rounded-lg border border-ink-line bg-ink-raised/90 p-6 md:p-8">
       <div className="flex min-h-36 flex-1 items-center justify-center">
         <button
           type="button"

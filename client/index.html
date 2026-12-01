@@ -9,17 +9,23 @@
       content="BlueMatter is building a discreet, wireless EEG brain-computer interface hidden inside a baseball cap. Clinical-grade signal, consumer-grade design."
     />
     <meta name="theme-color" content="#050b18" />
-    <link rel="icon" type="image/png" href="/brand/bluematter-mark.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="icon" type="image/png" href="/brand/favicon-64.png" />
+    <!-- Deep links (#team etc.) need real section heights, not content-visibility estimates. -->
+    <script>
+      if (location.hash) document.documentElement.classList.add("cv-reveal");
+    </script>
+    <!-- Self-hosted Manrope (variable, 200–800): no render-blocking third-party CSS. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/manrope-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

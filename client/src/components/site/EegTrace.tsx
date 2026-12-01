@@ -27,10 +27,11 @@ export default function EegTrace({
     let raf = 0;
     let lastFrame = 0;
     let t = 0;
-    const resize = () => {
+    // Sized from the ResizeObserver callback (fires once on observe) to avoid a forced layout on mount.
+    const resize = ([entry]: ResizeObserverEntry[]) => {
       const dpr = Math.min(window.devicePixelRatio, 2);
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
+      w = Math.round(entry.contentRect.width);
+      h = Math.round(entry.contentRect.height);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -87,7 +88,6 @@ export default function EegTrace({
       if (!motionPreference.matches) raf = requestAnimationFrame(tick);
     }
 
-    resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
     const io = new IntersectionObserver(([entry]) => {

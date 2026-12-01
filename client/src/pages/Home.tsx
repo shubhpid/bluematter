@@ -13,7 +13,9 @@ import SmoothScroll from "@/components/site/SmoothScroll";
 import StatementSection from "@/components/site/StatementSection";
 import TeamSection from "@/components/site/TeamSection";
 import VisionSection from "@/components/site/VisionSection";
+import Island from "@/components/Island";
 
+// The nav and hero hydrate immediately; every section below is an Island that hydrates as it nears view.
 export default function Home() {
   return (
     <div className="min-h-screen bg-ink text-paper">
@@ -21,19 +23,43 @@ export default function Home() {
       <SiteNav />
       <main>
         <Hero />
-        <PlaygroundSection />
-        <StatementSection />
-        <SignalSection />
-        <LandscapeSection />
-        <VisionSection />
-        <ProductSection />
-        <PipelineSection />
-        <MarketSection />
-        <ApplicationsSection />
-        <RoadmapSection />
-        <TeamSection />
+        <Island>
+          <PlaygroundSection />
+        </Island>
+        <Island>
+          <StatementSection />
+        </Island>
+        <Island>
+          <SignalSection />
+        </Island>
+        <Island>
+          <LandscapeSection />
+        </Island>
+        <Island>
+          <VisionSection />
+        </Island>
+        <Island>
+          <ProductSection />
+        </Island>
+        <Island>
+          <PipelineSection />
+        </Island>
+        <Island>
+          <MarketSection />
+        </Island>
+        <Island>
+          <ApplicationsSection />
+        </Island>
+        <Island>
+          <RoadmapSection />
+        </Island>
+        <Island>
+          <TeamSection />
+        </Island>
       </main>
-      <ContactFooter />
+      <Island>
+        <ContactFooter />
+      </Island>
     </div>
   );
 }

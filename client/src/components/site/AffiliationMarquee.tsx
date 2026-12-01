@@ -2,9 +2,9 @@ import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 const items = [
-  { name: "Arizona State University", logo: "/logos/asu-logo.jpg" },
-  { name: "The Luminosity Lab", logo: "/logos/lum-logo.png" },
-  { name: "NEXUS Summit", logo: "/logos/nexus-logo.png" },
+  { name: "Arizona State University", logo: "/logos/asu-logo.webp" },
+  { name: "The Luminosity Lab", logo: "/logos/lum-logo.webp" },
+  { name: "NEXUS Summit", logo: "/logos/nexus-logo.webp" },
 ];
 
 function Item({ name, logo }: { name: string; logo: string | null }) {
