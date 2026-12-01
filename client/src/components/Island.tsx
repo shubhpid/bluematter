@@ -33,7 +33,14 @@ function Gated({ gate, children }: { gate: Gate | null; children: ReactNode }) {
  * effects) only starts once it comes within about a screen of the viewport. That keeps the initial page load
  * from hydrating the whole page in one go. On the dev server (no prerendered HTML) it renders normally.
  */
-export default function Island({ children }: { children: ReactNode }) {
+export default function Island({
+  children,
+  skipOffscreen = true,
+}: {
+  children: ReactNode;
+  /** Let the browser skip rendering the section while offscreen (`content-visibility: auto`). */
+  skipOffscreen?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   // Never changes after mount: updating a still-dehydrated boundary would make React discard its server HTML.
   const [gate] = useState(() => (hydratingPrerender ? createGate() : null));
@@ -58,7 +65,12 @@ export default function Island({ children }: { children: ReactNode }) {
   }, [gate]);
 
   return (
-    <div ref={ref} data-island className="contents">
+    <div
+      ref={ref}
+      data-island
+      data-skip-offscreen={skipOffscreen || undefined}
+      className="contents"
+    >
       <Suspense fallback={null}>
         <Gated gate={gate}>{children}</Gated>
       </Suspense>

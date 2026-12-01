@@ -23,7 +23,8 @@ export default function Home() {
       <SiteNav />
       <main>
         <Hero />
-        <Island>
+        {/* Next to the hero and hosts the WebGL brain: always rendered, never content-skipped. */}
+        <Island skipOffscreen={false}>
           <PlaygroundSection />
         </Island>
         <Island>

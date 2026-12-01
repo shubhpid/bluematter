@@ -199,11 +199,11 @@
    * the first-load layout cost and keeps per-frame rendering work limited to what is on screen.
    * `.cv-reveal` (set by SmoothScroll while resolving an in-page link) lays everything out for exact offsets.
    */
-  [data-island] > * {
+  [data-skip-offscreen] > * {
     content-visibility: auto;
     contain-intrinsic-size: auto 900px;
   }
-  html.cv-reveal [data-island] > * {
+  html.cv-reveal [data-skip-offscreen] > * {
     content-visibility: visible;
   }
 

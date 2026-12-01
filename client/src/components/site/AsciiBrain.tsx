@@ -267,6 +267,8 @@ export default function AsciiBrain({
     let spinVel = 0;
 
     const onPointerMove = (e: PointerEvent) => {
+      // The pointer is on the brain, so it is on screen whatever the observer last reported.
+      visible = true;
       if (explodedRef.current) return;
       const r = host.getBoundingClientRect();
       targetX = ((e.clientX - r.left) / r.width - 0.5) * 0.9;
@@ -285,7 +287,9 @@ export default function AsciiBrain({
     };
     const onPointerDown = (e: PointerEvent) => {
       dragging = true;
+      visible = true;
       host.setPointerCapture?.(e.pointerId);
+      wake();
     };
     const onPointerUp = () => {
       dragging = false;
@@ -311,6 +315,25 @@ export default function AsciiBrain({
       { threshold: 0 }
     );
     io.observe(host);
+
+    // Backstop for the observer: on a slow first load it could report the brain as offscreen while it was
+    // in view, leaving a static, unresponsive frame until it was scrolled away and back. Re-derive
+    // visibility from the real position on mount and on every scroll (at most once per frame).
+    let checkRaf = 0;
+    const checkVisible = () => {
+      checkRaf = 0;
+      const r = host.getBoundingClientRect();
+      const onScreen =
+        r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+      if (onScreen === visible) return;
+      visible = onScreen;
+      updateAnimation();
+    };
+    const scheduleCheck = () => {
+      if (!checkRaf) checkRaf = requestAnimationFrame(checkVisible);
+    };
+    scheduleCheck();
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
 
     const ro = new ResizeObserver(() => {
       camera.aspect = width() / height();
@@ -400,6 +423,8 @@ export default function AsciiBrain({
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(checkRaf);
+      window.removeEventListener("scroll", scheduleCheck);
       io.disconnect();
       ro.disconnect();
       wakeRef.current = () => {};
